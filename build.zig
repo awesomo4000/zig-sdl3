@@ -163,5 +163,7 @@ fn addSdlGroup(b: *std.Build, mod: *std.Build.Module, root: std.Build.LazyPath, 
         .objc => .objective_c,
         .cpp => .cpp,
     } });
-    if (grp.lang == .cpp) mod.link_libcpp = true;
+    // The Windows GameInput stubs need no C++ runtime. Zig's libc++abi
+    // conflicts with MSVC's runtime headers when building a DLL.
+    if (grp.lang == .cpp and mod.resolved_target.?.result.abi != .msvc) mod.link_libcpp = true;
 }

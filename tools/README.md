@@ -89,6 +89,11 @@ zig fmt "$work/$os.zig"
 grep -q '\.files = ' "$work/$os.zig"
 ```
 
+The Windows baseline is shared between MinGW and MSVC. Keep the MSVC
+header overrides in `src/SDL_build_config.h` and the C++ runtime choice in
+`build.zig` under review when SDL changes its Windows drivers. Run the
+[CI matrix](../.github/workflows/test.yml) for both Windows targets.
+
 CMake only needs to configure. Release mode selects the header directory
 the script reads. The generated groups omit linkage and debug macros so
 `build.zig` can set them per consumer.

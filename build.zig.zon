@@ -1,6 +1,6 @@
 .{
     .name = .zig_sdl3,
-    .version = "0.1.0",
+    .version = "0.1.1",
     .fingerprint = 0xa9e215ccbcc719dd,
     .minimum_zig_version = "0.17.1",
     .dependencies = .{

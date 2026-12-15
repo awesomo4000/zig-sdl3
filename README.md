@@ -1,13 +1,13 @@
 # zig-sdl3
 
-A Zig 0.17.1 package for SDL 3.4.22 on macOS, Linux (X11) and Windows (MinGW).
+A Zig 0.17.1 package for SDL 3.4.22 on macOS, Linux (X11) and Windows (MinGW or MSVC).
 Import `sdl` to use the raw C API. The module links SDL3 automatically.
 Static linking is the default. Zig fetches the pinned source release on first use.
 Normal builds need neither CMake nor a system SDL installation.
 
 ## Use in a Zig project
 
-### Install v0.1.0
+### Install v0.1.1
 
 This repository is private. Use a GitHub SSH key with read access.
 Zig 0.17.1 does not support `git+ssh` URLs, so use Git to fetch the package
@@ -15,7 +15,7 @@ and Zig to build it. From the root of your Zig project's Git repository, run
 
 ```sh
 git submodule add git@github.com:awesomo4000/zig-sdl3.git vendor/zig-sdl3
-git -C vendor/zig-sdl3 checkout --detach v0.1.0
+git -C vendor/zig-sdl3 checkout --detach v0.1.1
 git add .gitmodules vendor/zig-sdl3
 ```
 
@@ -115,6 +115,23 @@ Use `const optimize = b.standardOptimizeOption(.{});` in the app and pass
 to optimize SDL independently. Debug defines `_DEBUG` for SDL's C sources.
 The three optimized modes define `NDEBUG`. SDL chooses its own assertion
 level and Zig controls sanitizer defaults.
+
+## Windows targets
+
+Pass your application's `target` through to SDL as shown above. The target
+selects the Windows ABI automatically for both static and dynamic builds.
+
+| Target | Build requirements |
+| --- | --- |
+| `x86_64-windows-gnu` | Zig's bundled MinGW headers and libraries. Supports cross-compiling from macOS or Linux. |
+| `x86_64-windows-msvc` | Windows SDK and MSVC x64 headers and libraries. Install the Desktop development with C++ workload in Visual Studio Build Tools. |
+
+Zig compiles and links both variants. Use the same ABI for SDL and your app.
+For example, to build the shared version on Windows with the linkage option above, run
+
+```sh
+zig build -Dtarget=x86_64-windows-msvc -Dsdl-linkage=dynamic
+```
 
 ## Feature options
 

@@ -2,6 +2,18 @@
 #pragma once
 #include <build_config/SDL_build_config.h>
 
+// The Windows baseline is generated with MinGW. With the MSVC ABI, use
+// SDL's fallbacks for missing CRT APIs and the optional WinRT header.
+#if defined(SDL_PLATFORM_WINDOWS) && defined(_MSC_VER)
+#undef HAVE_STRINGS_H
+#undef HAVE_STRTOK_R
+#undef HAVE_FOPEN64
+#undef HAVE_FSEEKO
+#undef HAVE_FSEEKO64
+#undef HAVE_ITOA
+#undef HAVE_ROAPI_H
+#endif
+
 #ifdef ZIG_SDL_AUDIO
 #undef SDL_AUDIO_DISABLED
 #if defined(SDL_PLATFORM_MACOS)
