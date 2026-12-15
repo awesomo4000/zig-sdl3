@@ -6,23 +6,14 @@ You don't need system SDL, Python or CMake. SDL_image and SDL_ttf are separate.
 
 ## Add v0.1.1 to a Zig project
 
-From your project's Git root, use a GitHub SSH key with read access to this private repo.
+Run these commands from your project root alongside `build.zig` and `build.zig.zon`.
 
 ```sh
 mise use zig@0.17.1
-git submodule add git@github.com:awesomo4000/zig-sdl3.git vendor/zig-sdl3
-git -C vendor/zig-sdl3 checkout --detach v0.1.1
-git add .gitmodules vendor/zig-sdl3
+zig fetch --save=zig_sdl3 https://github.com/awesomo4000/zig-sdl3/archive/refs/tags/v0.1.1.tar.gz
 ```
 
-Commit the submodule pointer with your build files. On fresh clones and in CI,
-run `git submodule update --init` with the same read access.
-
-Add this entry to `.dependencies` in `build.zig.zon`.
-
-```zig
-.zig_sdl3 = .{ .path = "vendor/zig-sdl3" },
-```
+Zig saves the package URL and hash in `build.zig.zon`. Commit that file with your build changes.
 
 Use this `build.zig` or copy the section starting at `const linkage` into your
 existing build after creating `exe`. Install `exe` only once.
