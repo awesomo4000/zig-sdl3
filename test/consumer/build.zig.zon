@@ -1,0 +1,7 @@
+.{
+    .name = .consumer,
+    .version = "0.0.0",
+    .fingerprint = 0x705b37275436b145,
+    .dependencies = .{ .zig_sdl3 = .{ .path = "../.." } },
+    .paths = .{""},
+}

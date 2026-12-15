@@ -1,0 +1,20 @@
+[tools]
+zig = "0.17.1"
+
+[tasks.build]
+run = "zig build"
+
+[tasks.test]
+run = "zig build test"
+
+[tasks."test:full"]
+run = "zig build test -Daudio=true -Dinput=true -Dcamera=true -Dgpu=true -Dopengl=true -Dvulkan=true"
+
+[tasks."test:shared"]
+run = "zig build test -Dlinkage=dynamic -Daudio=true -Dinput=true -Dgpu=true -Dcamera=true -Dopengl=true -Dvulkan=true"
+
+[tasks.window]
+run = "zig build window"
+
+[tasks.fmt]
+run = "zig fmt build.zig build.zig.zon src test/consumer/build.zig test/consumer/build.zig.zon test/consumer/main.zig"

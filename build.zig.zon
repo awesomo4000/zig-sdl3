@@ -1,0 +1,14 @@
+.{
+    .name = .zig_sdl3,
+    .version = "0.1.0",
+    .fingerprint = 0xa9e215ccbcc719dd,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .sdl = .{
+            .url = "https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz",
+            .hash = "N-V-__8AAKzF9wKdx1-blMGb0E3M34Ir0wDu2l2FX9ZrzB5_",
+            .lazy = true,
+        },
+    },
+    .paths = .{ "build.zig", "build.zig.zon", "src", "tools", "vendor", "README.md" },
+}

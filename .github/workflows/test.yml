@@ -1,0 +1,34 @@
+name: SDL3
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v3
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev xvfb xauth
+      - run: zig fmt --check build.zig build.zig.zon src test/consumer/build.zig test/consumer/build.zig.zon test/consumer/main.zig
+      - run: mise run test
+      - run: mise run test:full
+      - run: mise run test:shared
+      - name: Run installed consumers
+        shell: bash
+        working-directory: test/consumer
+        run: |
+          for linkage in static dynamic; do
+            zig build --pkg-dir ../../zig-pkg -Dlinkage="$linkage" --prefix "zig-out/$linkage"
+            ./zig-out/"$linkage"/bin/consumer
+          done
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a zig build window
+      - if: runner.os != 'Linux'
+        run: zig build window

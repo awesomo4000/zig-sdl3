@@ -1,0 +1,8 @@
+.DS_Store
+
+.zig-cache/
+.zig-global/
+.mise-state/
+zig-out/
+zig-pkg/
+SDL3-*.tar.gz
