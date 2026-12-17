@@ -9,6 +9,7 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .linkage = linkage,
         .audio = true,
+        .ttf = true,
     });
     const exe = b.addExecutable(.{
         .name = "consumer",
@@ -19,6 +20,9 @@ pub fn build(b: *std.Build) void {
         }),
     });
     exe.root_module.addImport("sdl", dep.module("sdl"));
-    if (linkage == .dynamic) b.installArtifact(dep.artifact("SDL3"));
+    if (linkage == .dynamic) {
+        b.installArtifact(dep.artifact("SDL3"));
+        b.installArtifact(dep.artifact("SDL3_ttf"));
+    }
     b.installArtifact(exe);
 }

@@ -16,6 +16,8 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
     const linkage = b.option(std.builtin.LinkMode, "linkage", "SDL3 linkage (static or dynamic)") orelse .static;
+    const ttf = b.option(bool, "ttf", "Enable SDL_ttf and FreeType") orelse false;
+    const harfbuzz = b.option(bool, "harfbuzz", "Shape SDL_ttf text with HarfBuzz") orelse true;
     const features: Features = .{
         .audio = b.option(bool, "audio", "Enable audio") orelse false,
         .input = b.option(bool, "input", "Enable joysticks, gamepads and haptics") orelse false,
@@ -24,16 +26,32 @@ pub fn build(b: *std.Build) void {
         .opengl = b.option(bool, "opengl", "Enable OpenGL") orelse false,
         .vulkan = b.option(bool, "vulkan", "Enable Vulkan video and renderer") orelse false,
     };
-    const dep = b.lazyDependency("sdl", .{}) orelse return;
+    // Request every selected source in one pass before Zig retries the build.
+    const core = b.lazyDependency("sdl", .{});
+    const text = if (ttf) b.lazyDependency("ttf", .{}) else null;
+    const ft = if (ttf) b.lazyDependency("freetype", .{}) else null;
+    const hb = if (ttf and harfbuzz) b.lazyDependency("harfbuzz", .{}) else null;
+    const dep = core orelse return;
+    if (ttf and (text == null or ft == null or (harfbuzz and hb == null))) return;
+
     const lib = buildSdl(b, dep.path(""), target, optimize, linkage, features);
     lib.installHeadersDirectory(dep.path("include/SDL3"), "SDL3", .{});
     b.installArtifact(lib);
-    const translate = b.addTranslateC(.{ .root_source_file = b.path("src/sdl.h"), .target = target, .optimize = optimize });
+    const translate = b.addTranslateC(.{ .root_source_file = b.path(if (ttf) "src/sdl_ttf.h" else "src/sdl.h"), .target = target, .optimize = optimize });
     translate.addIncludePath(dep.path("include"));
+    const font_lib = if (text) |src| blk: {
+        translate.addIncludePath(src.path("include"));
+        const fonts = @import("src/ttf.zig").buildFonts(b, lib, dep, src, ft.?, hb);
+        b.installArtifact(fonts);
+        break :blk fonts;
+    } else null;
     const sdl = translate.addModule("sdl");
     // linkLibrary adds a cache-directory rpath on Unix. Installed apps should
     // load the copy next to bin/ even when run from the build directory.
     const shared_unix = linkage == .dynamic and target.result.os.tag != .windows;
+    if (font_lib) |fonts| {
+        if (shared_unix) sdl.addObjectFile(fonts.getEmittedBin()) else sdl.linkLibrary(fonts);
+    }
     if (shared_unix) {
         sdl.addObjectFile(lib.getEmittedBin());
         sdl.addRPathSpecial(if (target.result.os.tag == .macos) "@loader_path/../lib" else "$ORIGIN/../lib");
@@ -42,6 +60,8 @@ pub fn build(b: *std.Build) void {
     }
 
     const options = b.addOptions();
+    options.addOption(bool, "ttf", ttf);
+    options.addOption(bool, "harfbuzz", hb != null);
     inline for (.{ "audio", "input", "gpu", "camera" }) |name| options.addOption(bool, name, @field(features, name));
     const smoke = b.addExecutable(.{ .name = "smoke", .root_module = b.createModule(.{
         .root_source_file = b.path("src/smoke.zig"),
@@ -50,7 +70,10 @@ pub fn build(b: *std.Build) void {
         .imports = &.{.{ .name = "sdl", .module = sdl }},
     }) });
     // The uninstalled smoke binary runs directly from Zig's cache.
-    if (shared_unix) smoke.root_module.addRPath(lib.getEmittedBin().dirname());
+    if (shared_unix) {
+        smoke.root_module.addRPath(lib.getEmittedBin().dirname());
+        if (font_lib) |fonts| smoke.root_module.addRPath(fonts.getEmittedBin().dirname());
+    }
     smoke.root_module.addOptions("features", options);
     b.step("check", "Compile and link the smoke test").dependOn(&smoke.step);
     const run = b.addRunArtifact(smoke);

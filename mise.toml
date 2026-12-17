@@ -8,10 +8,10 @@ run = "zig build"
 run = "zig build test"
 
 [tasks."test:full"]
-run = "zig build test -Daudio=true -Dinput=true -Dcamera=true -Dgpu=true -Dopengl=true -Dvulkan=true"
+run = "zig build test -Daudio=true -Dinput=true -Dcamera=true -Dgpu=true -Dopengl=true -Dvulkan=true -Dttf=true"
 
 [tasks."test:shared"]
-run = "zig build test -Dlinkage=dynamic -Daudio=true -Dinput=true -Dgpu=true -Dcamera=true -Dopengl=true -Dvulkan=true"
+run = "zig build test -Dlinkage=dynamic -Daudio=true -Dinput=true -Dgpu=true -Dcamera=true -Dopengl=true -Dvulkan=true -Dttf=true"
 
 [tasks.window]
 run = "zig build window"

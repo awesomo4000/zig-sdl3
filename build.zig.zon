@@ -1,12 +1,27 @@
 .{
     .name = .zig_sdl3,
-    .version = "0.1.1",
+    .version = "0.2.0",
     .fingerprint = 0xa9e215ccbcc719dd,
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .sdl = .{
             .url = "https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz",
             .hash = "N-V-__8AAKzF9wKdx1-blMGb0E3M34Ir0wDu2l2FX9ZrzB5_",
+            .lazy = true,
+        },
+        .ttf = .{
+            .url = "https://github.com/libsdl-org/SDL_ttf/releases/download/release-3.2.2/SDL3_ttf-3.2.2.tar.gz",
+            .hash = "N-V-__8AAN_vfwAWmy8TsdmHaN_MvTITIWvTWPYyum-iS1Uf",
+            .lazy = true,
+        },
+        .freetype = .{
+            .url = "https://github.com/freetype/freetype/archive/refs/tags/VER-2-15-0.tar.gz",
+            .hash = "N-V-__8AAH-MrwAf0TyUzzZD5HQjeEj7gW-BmhiGMR0yAzrJ",
+            .lazy = true,
+        },
+        .harfbuzz = .{
+            .url = "https://github.com/harfbuzz/harfbuzz/archive/refs/tags/15.2.0.tar.gz",
+            .hash = "N-V-__8AANisaQY0zU3ZylNKXQ9tQH9GPWeJfF6INwFvGiPX",
             .lazy = true,
         },
     },

@@ -153,9 +153,29 @@ mise run window
 
 The smoke tests check initialization and pixel readback. The installed
 consumer checks that the linked SDL version matches the headers and that
-optional audio initializes. Keep the static and dynamic install prefixes
+optional audio and SDL_ttf initialize. Keep the static and dynamic install prefixes
 separate because Windows uses `SDL3.lib` for both kinds of library.
 
 Commit the pin, ABI version, generated files for all targets and any
 generator or driver adjustments together. Leave the downloaded sources,
 CMake output and temporary wrappers out of the commit.
+
+## Updating the optional text libraries
+
+Keep SDL_ttf, FreeType and HarfBuzz as separate lazy pins in `build.zig.zon`.
+Use `zig fetch <archive-url>` to compute each new hash. The SDL_ttf source
+archive omits the FreeType and HarfBuzz submodules. Zig builds those sources
+directly into SDL3_ttf, using the same SDL headers as the app.
+
+Check `src/ttf.zig` against SDL_ttf's CMake source list and shared library
+version, FreeType's `BASE_SRCS` and HarfBuzz's `src/harfbuzz.cc`. FreeType uses
+its portable file and debug implementations. No SDL source regeneration is
+needed for text-only updates. Keep `src/sdl_ttf.h` as a single translation
+unit so SDL and TTF functions share the same Zig types.
+
+Run both full tests above and `zig build test -Dttf=true -Dharfbuzz=false`.
+The fixture `src/smoke.ttf` is an original four-glyph font. At 32 pixels
+per em the string `fi` advances 20 pixels with ligatures and 24 without.
+The test checks both the width and a rendered stroke. To change the fixture,
+edit `tools/gen_test_font.py` and run it with Python and fontTools 4.69.1.
+Normal builds and tests use the checked-in font.

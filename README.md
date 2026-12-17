@@ -2,15 +2,15 @@
 
 **Requires Zig 0.17.1.** Import `sdl` for the raw SDL 3.4.22 C API.
 Zig downloads the pinned SDL source on first use and links it automatically.
-You don't need system SDL, Python or CMake. SDL_image and SDL_ttf are separate.
+You don't need system SDL, Python or CMake. SDL_ttf is optional.
 
-## Add v0.1.1 to a Zig project
+## Add v0.2.0 to a Zig project
 
 Run these commands from your project root alongside `build.zig` and `build.zig.zon`.
 
 ```sh
 mise use zig@0.17.1
-zig fetch --save=zig_sdl3 https://github.com/awesomo4000/zig-sdl3/archive/refs/tags/v0.1.1.tar.gz
+zig fetch --save=zig_sdl3 https://github.com/awesomo4000/zig-sdl3/archive/refs/tags/v0.2.0.tar.gz
 ```
 
 Zig saves the package URL and hash in `build.zig.zon`. Commit that file with your build changes.
@@ -33,10 +33,13 @@ pub fn build(b: *std.Build) void {
         }),
     });
     const linkage = b.option(std.builtin.LinkMode, "linkage", "SDL linkage") orelse .static;
+    const ttf = b.option(bool, "ttf", "SDL_ttf") orelse false;
     const dep = b.dependency("zig_sdl3", .{
         .target = target,
         .optimize = optimize,
         .linkage = linkage,
+        .ttf = ttf,
+        .harfbuzz = b.option(bool, "harfbuzz", "Text shaping") orelse true,
         .audio = b.option(bool, "audio", "Audio") orelse false,
         .input = b.option(bool, "input", "Controllers and haptics") orelse false,
         .gpu = b.option(bool, "gpu", "SDL GPU") orelse false,
@@ -45,7 +48,10 @@ pub fn build(b: *std.Build) void {
         .vulkan = b.option(bool, "vulkan", "Vulkan") orelse false,
     });
     exe.root_module.addImport("sdl", dep.module("sdl"));
-    if (linkage == .dynamic) b.installArtifact(dep.artifact("SDL3"));
+    if (linkage == .dynamic) {
+        b.installArtifact(dep.artifact("SDL3"));
+        if (ttf) b.installArtifact(dep.artifact("SDL3_ttf"));
+    }
     b.installArtifact(exe);
 }
 ```
@@ -94,11 +100,28 @@ zig build -Dlinkage=dynamic -Doptimize=fast
 need `-Dvulkan=true` there for the separate Vulkan renderer. Initialize the
 subsystems you use at runtime, for example with `SDL_INIT_AUDIO`.
 
+## Fonts
+
+Build with `-Dttf=true` to add SDL_ttf 3.2.2 to the same `@import("sdl")`.
+FreeType 2.15.0 rasterizes glyphs. HarfBuzz 15.2.0 shapes text for ligatures
+and complex scripts. Use `-Dttf=true -Dharfbuzz=false` for basic text only.
+Both libraries are compiled into SDL3_ttf. With TTF off, Zig skips all three.
+
+After `SDL_Init`, open a font supplied by your app.
+
+```zig
+if (!sdl.TTF_Init()) return error.TextInitFailed;
+defer sdl.TTF_Quit();
+const font = sdl.TTF_OpenFont("font.ttf", 24) orelse return error.FontOpenFailed;
+defer sdl.TTF_CloseFont(font);
+```
+
 ## Build and ship
 
 - `-Dlinkage=static` embeds SDL. With `-Dlinkage=dynamic`, ship `bin/SDL3.dll`
   beside the Windows executable (`lib/SDL3.lib` is for linking only). On macOS
-  and Linux, ship `lib/` beside `bin/` with the versioned library and symlinks.
+  and Linux, ship `lib/` beside `bin/` with versioned libraries and symlinks.
+  Include the SDL3_ttf shared library alongside SDL3 when text is enabled.
 - `-Doptimize` applies to both SDL and the app. Choose `debug` (default),
   `safe`, `fast` or `small`. No separate SDL debug switch is needed.
 - macOS needs the Apple SDK. Linux needs X11 headers, plus ALSA for audio

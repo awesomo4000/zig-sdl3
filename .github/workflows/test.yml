@@ -28,6 +28,7 @@ jobs:
       - run: mise run test -- -Dtarget=${{ matrix.target }}
       - run: mise run test:full -- -Dtarget=${{ matrix.target }}
       - run: mise run test:shared -- -Dtarget=${{ matrix.target }}
+      - run: zig build test -Dtarget=${{ matrix.target }} -Dttf=true -Dharfbuzz=false
       - name: Run installed consumers
         shell: bash
         working-directory: test/consumer
