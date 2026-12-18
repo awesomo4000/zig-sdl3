@@ -4,13 +4,13 @@
 Zig downloads the pinned SDL source on first use and links it automatically.
 You don't need system SDL, Python or CMake. SDL_ttf is optional.
 
-## Add v0.2.0 to a Zig project
+## Add v0.2.1 to a Zig project
 
 Run these commands from your project root alongside `build.zig` and `build.zig.zon`.
 
 ```sh
 mise use zig@0.17.1
-zig fetch --save=zig_sdl3 https://github.com/awesomo4000/zig-sdl3/archive/refs/tags/v0.2.0.tar.gz
+zig fetch --save=zig_sdl3 https://github.com/awesomo4000/zig-sdl3/archive/refs/tags/v0.2.1.tar.gz
 ```
 
 Zig saves the package URL and hash in `build.zig.zon`. Commit that file with your build changes.
